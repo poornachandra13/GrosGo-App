@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GrosGo</string>
+    <string name="title_activity_main">GrosGo</string>
+    <string name="package_name">com.grosgo.app</string>
+    <string name="custom_url_scheme">com.grosgo.app</string>
+</resources>

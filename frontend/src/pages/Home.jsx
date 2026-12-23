@@ -1,0 +1,104 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import HomeHero from "../sections/home/HomeHero.jsx";
+import HomeHighlights from "../sections/home/HomeHighlights.jsx";
+import FilterChips from "../sections/home/FilterChips.jsx";
+import ProductTile from "../components/ui/ProductTile.jsx";
+import { PRODUCTS, bestSellerProducts, onePoundProducts, sortByPopularity } from "../data/products.js";
+import { CATEGORIES } from "../data/catalog.js";
+import CollectionGrid from "../sections/home/CollectionGrid.jsx";
+
+function SectionTitle({ title, to }) {
+  return (
+    <div className="mb-2 flex items-center justify-between gap-3 px-6 md:mb-3 md:px-0">
+      <h2 className="flex items-center gap-2 text-[19px] font-extrabold leading-tight tracking-tight text-gg-ink md:text-[26px]">
+        <span className="h-5 w-1 rounded-full bg-gg-orange md:h-6" />{title}
+      </h2>
+      {to && (
+        <Link
+          to={to}
+          aria-label={`See all ${title}`}
+          className="group inline-flex h-8 shrink-0 items-center gap-2 text-[13px] font-extrabold tracking-wide text-gg-green transition duration-200 active:scale-95 md:h-9 md:text-sm"
+        >
+          See all
+          <span className="grid size-7 place-items-center rounded-full bg-gg-green text-gg-paper transition duration-200 group-hover:bg-gg-dark group-active:bg-gg-dark md:size-8">
+            <ArrowRight size={14} strokeWidth={3} className="transition duration-200 group-hover:translate-x-0.5 group-active:translate-x-0.5" />
+          </span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function ProductRow({ title, to, items, cart, add, decrement, onAdd }) {
+  const rail = useRef(null);
+  const railId = useId();
+  const [edges, setEdges] = useState({ previous: false, next: false });
+
+  useEffect(() => {
+    const track = rail.current;
+    const update = () => setEdges({
+      previous: track.scrollLeft > 2,
+      next: track.scrollLeft + track.clientWidth < track.scrollWidth - 2,
+    });
+    const resize = new ResizeObserver(update);
+    resize.observe(track);
+    update();
+    track.addEventListener("scroll", update, { passive: true });
+    return () => {
+      resize.disconnect();
+      track.removeEventListener("scroll", update);
+    };
+  }, [items.length]);
+
+  const slide = (direction) => {
+    const track = rail.current;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: reducedMotion ? "instant" : "smooth" });
+  };
+
+  return (
+    <section className="home-product-section">
+      <SectionTitle title={title} to={to} />
+      <div className="home-product-carousel">
+        <div id={railId} ref={rail} className="home-product-rail no-scrollbar">
+          {items.map((p) => <ProductTile key={p.id} p={p} qty={cart[p.id] || 0} add={add} decrement={decrement} onAdd={onAdd} />)}
+        </div>
+        {edges.previous && <button type="button" className="home-product-arrow previous" aria-label={`Previous ${title} products`} aria-controls={railId} onClick={() => slide(-1)}><ChevronLeft size={21} /></button>}
+        {edges.next && <button type="button" className="home-product-arrow next" aria-label={`More ${title} products`} aria-controls={railId} onClick={() => slide(1)}><ChevronRight size={21} /></button>}
+      </div>
+    </section>
+  );
+}
+
+export default function Home({ cart, add, decrement, authenticated, onAdd, userName }) {
+  const [newIn, setNewIn] = useState(false);
+  const allProducts = [...PRODUCTS].sort(sortByPopularity);
+  const bestSellers = bestSellerProducts(PRODUCTS);
+  const budgetProducts = onePoundProducts(allProducts);
+  const row = { cart, add, decrement, onAdd };
+
+  return (
+    <>
+    <HomeHero />
+    <HomeHighlights />
+    <FilterChips newIn={newIn} onChange={setNewIn} />
+    <div className="mx-auto max-w-[1240px] pb-4 md:px-6 md:pb-10">
+      {newIn && <ProductRow title="New in" to="/all-products" items={[...PRODUCTS].sort((a,b) => b.id - a.id).slice(0,12)} {...row} />}
+      <CollectionGrid categories={CATEGORIES} heading={<SectionTitle title={<Link to="/collections">Shop by collection</Link>} />} />
+
+      {bestSellers.length > 0 && (
+        <ProductRow title="Best sellers" to="/best-sellers" items={bestSellers} {...row} />
+      )}
+
+      {budgetProducts.length > 0 && (
+        <ProductRow title="£1 or less" to="/all-products?collection=under-1" items={budgetProducts} {...row} />
+      )}
+
+      <ProductRow title="All products" to="/all-products" items={allProducts} {...row} />
+
+    </div>
+    </>
+  );
+}

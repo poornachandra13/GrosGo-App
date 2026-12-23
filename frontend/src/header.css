@@ -1,0 +1,95 @@
+/* GrosGo header row - cream / leaf green / orange */
+.site-header { background: rgba(255, 248, 230, .94); border-bottom: 1px solid rgba(65, 98, 54, .12); }
+@media (min-width: 761px) {
+  .site-header { backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+}
+
+/* ---- search: soft pill ---- */
+.site-header .search-box { height: 50px; border-radius: 999px; background: #fff8e6; border: 1.5px solid rgba(65, 98, 54, .2);
+  box-shadow: 0 8px 22px -12px rgba(44, 69, 37, .35), inset 0 1px 0 #fffdf5; transition: border-color .25s ease, box-shadow .25s ease, background .25s ease; }
+.site-header .search-box:hover { border-color: rgba(65, 98, 54, .42); }
+.site-header .search-box:focus-within, .site-header .search-box.search-focused { background: #fffaf0; border-color: #416236;
+  box-shadow: 0 0 0 4px rgba(65, 98, 54, .14), 0 16px 30px -14px rgba(44, 69, 37, .5); }
+.site-header .search-box > svg { color: #416236; }
+.site-header .search-box input { color: #2c4525; font-weight: 500; }
+.site-header .search-box input::placeholder { color: #7a9272; font-weight: 500; }
+
+/* ---- account + cart buttons ---- */
+.site-header .header-actions .icon-button, .site-header .mobile-menu.icon-button { border-radius: 50%; background: #fff8e6; color: #416236;
+  border: 1.5px solid rgba(65, 98, 54, .24); box-shadow: 0 6px 14px -8px rgba(44, 69, 37, .35);
+  transition: background .25s ease, color .25s ease, transform .25s ease, box-shadow .25s ease; }
+.site-header .header-actions .icon-button:hover, .site-header .mobile-menu.icon-button:hover { background: #416236; color: #fff8e6; transform: translateY(-2px); }
+.site-header .header-actions .icon-button:active { transform: scale(.94); }
+@media (min-width: 761px) { .site-header .header-actions .icon-button { width: 48px; height: 48px; } }
+
+/* cart is the main action: solid green, orange count */
+.site-header .header-actions .cart-shortcut { background: #416236; border-color: #416236; color: #fff8e6; box-shadow: 0 12px 22px -8px rgba(44, 69, 37, .6); }
+.site-header .header-actions .cart-shortcut:hover { background: #2c4525; border-color: #2c4525; }
+.site-header .cart-count { background: #d75108; color: #fff8e6; border: 2px solid #fff8e6; box-shadow: 0 4px 10px -2px rgba(215, 81, 8, .6); font-weight: 800; }
+
+/* burger lines match the green */
+.site-header .mobile-menu .burger i { background: #416236; }
+.site-header .mobile-menu:hover .burger i { background: #fff8e6; }
+@media (max-width: 760px) {
+  .site-header .header-actions .profile-shortcut { display: none; }
+}
+.nav-drawer-foot .full-button + .full-button { margin-top: 8px; }
+
+.site-header .suggestions ul { margin: 0; padding: 0; list-style: none; }
+.site-header .suggestions a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  color: #263a1f;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.site-header .suggestions .search-result-thumbnail {
+  position: relative;
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f6efd9;
+}
+.site-header .search-result-thumbnail img,
+.site-header .search-result-thumbnail .art-tile {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.site-header .search-result-thumbnail .art-emoji { font-size: 18px; }
+.site-header .suggestions a:hover,
+.site-header .suggestions a:focus-visible { background: #f1ead5; }
+
+.home-center-logo { display: block; }
+.home-center-logo img { display: block; width: 100%; height: auto; }
+@media (min-width: 1081px) {
+  .site-header .home-header-row {
+    display: grid;
+    grid-template-columns: clamp(135px, 11vw, 155px) 165px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(24px, 2.5vw, 40px);
+  }
+  .home-header-row .search-box { width: 100%; max-width: none; min-width: 0; }
+}
+@media (max-width: 1080px) {
+  .site-header .home-header-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(86px, 28vw, 150px) minmax(0, 1fr);
+    column-gap: clamp(6px, 2vw, 16px);
+  }
+  .home-center-logo { grid-area: 1 / 2; }
+  .home-header-row .delivery-trigger { grid-area: 1 / 1; max-width: 100%; }
+  .home-header-row .header-actions { grid-area: 1 / 3; justify-self: end; }
+  .home-header-row .search-box { grid-area: 2 / 1 / 3 / -1; width: 100%; max-width: none; }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .site-header .header-main.home-header-row { height: auto; padding-block: 10px; row-gap: 10px; }
+}
