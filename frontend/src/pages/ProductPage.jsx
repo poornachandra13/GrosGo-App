@@ -5,35 +5,25 @@ import NotFound from "../components/ui/NotFound.jsx";
 import WishlistButton from "../components/ui/WishlistButton.jsx";
 import ProductArt from "../components/ui/ProductArt.jsx";
 import ProductTile from "../components/ui/ProductTile.jsx";
-import { CATEGORIES } from "../data/catalog.js";
+import { CATEGORIES, productsForSlug } from "../data/catalog.js";
 import { PRODUCTS } from "../data/products.js";
 import { isProductPath, money } from "../utils/helpers.js";
 import "../product.css";
 
-const CATEGORY_DESCRIPTION = {
-  Rice: "Long, fluffy grains that cook up light and aromatic. A pantry staple for everyday meals and celebrations.",
-  "Millets & Pulses": "Wholesome staples for dals, khichdi and everyday cooking.",
-  "Oil & Ghee": "Cooking essentials for tempering, frying and finishing.",
-  "Snacks & Cooldrinks": "Crunchy snacks and chilled drinks for tea time and everyday treats.",
-  Flours: "Kitchen staples for making rotis, dosas and home bakes.",
-  "Mix & Munch": "Nuts, makhana and fruity bites for snack time.",
-  Spices: "Aromatic spices for seasoning everyday meals.",
-  "Fresh Produce": "Vegetables and herbs for everyday cooking.",
-  Pantry: "Kitchen basics you reach for again and again, from jaggery to tamarind and poha.",
-};
-
 export default function ProductPage({ cart, add, decrement, onAdd }) {
-  const { id } = useParams();
+  const { slug } = useParams();
   const { state } = useLocation();
   const image = useRef(null);
+  const zoom = useRef(null);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
-  const product = PRODUCTS.find((item) => String(item.id) === id);
+  const product = PRODUCTS.find((item) => item.slug === slug);
 
   useEffect(() => {
+    setSelectedQuantity(1);
     if (!product) return;
     const previousTitle = document.title;
     document.title = product.seoTitle || `${product.name} | GrosGo`;
-    const content = product.seoDescription || product.desc;
+    const content = product.seoDescription || product.description;
     const existing = document.querySelector('meta[name="description"]');
     const previousDescription = existing?.content;
     let meta = existing;
@@ -57,30 +47,40 @@ export default function ProductPage({ cart, add, decrement, onAdd }) {
   }
 
   const category = CATEGORIES.find((item) => item.slug === product.categorySlug);
-  const categoryPath = category ? `/collections/${category.slug}` : "/collections";
+  const categoryPath = category ? `/collections/${category.slug}` : "/all-products";
   const from = state?.from;
   const hasReturn = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") && !isProductPath(from.split("?")[0]);
   const quantity = cart[product.id] || 0;
   const limit = Math.min(product.stock, 99);
   const remaining = Math.max(0, limit - quantity);
   const units = Math.min(selectedQuantity, remaining);
-  const related = PRODUCTS.filter((item) => item.categoryId === product.categoryId && item.id !== product.id).slice(0, 4);
-  const description = product.desc || CATEGORY_DESCRIPTION[product.category];
+  const related = productsForSlug(product.categorySlug).filter((item) => item.id !== product.id).slice(0, 4);
+  const description = product.description;
 
   return (
     <div className="wrap product-page">
       <Link className="product-page-back" to={hasReturn ? from : categoryPath}>
-        <ArrowLeft size={17} /> {hasReturn ? "Back to shopping" : category ? `Back to ${category.title}` : "Browse aisles"}
+        <ArrowLeft size={17} /> {hasReturn ? "Back to shopping" : category ? `Back to ${category.title}` : "All products"}
       </Link>
 
       <article className="product-page-main" aria-labelledby="product-title">
         <div className="product-page-art" ref={image}>
-          <ProductArt product={product} />
+          {product.image ? (
+            <button type="button" className="product-zoom-trigger" aria-label={`Enlarge ${product.name} photo`}
+              aria-haspopup="dialog" onClick={() => zoom.current.showModal()}>
+              <ProductArt product={product} />
+            </button>
+          ) : <ProductArt product={product} />}
           <WishlistButton product={product} />
         </div>
+        <dialog ref={zoom} className="product-zoom" aria-label={product.name}
+          onClick={() => zoom.current.close()}>
+          {product.image && <img src={product.image} alt={product.name} />}
+          <button type="button" aria-label="Close enlarged photo">×</button>
+        </dialog>
 
         <div className="product-page-details">
-          <Link className="product-page-category" to={categoryPath}>{product.category}</Link>
+          <Link className="product-page-category" to={categoryPath}>{product.category || "All products"}</Link>
           <h1 id="product-title">{product.name}</h1>
           <div className="product-page-price-row">
             <div><strong>{money(product.price)}</strong>{product.unit && <small> / {product.unit}</small>}

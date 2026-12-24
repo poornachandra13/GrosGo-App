@@ -74,7 +74,7 @@ export default function Header({cartCount,authenticated,onLogout,userId,onDestin
               <ul aria-label="Matching products">
                 {suggestions.map((product) => (
                   <li key={product.id}>
-                    <ProductLink id={product.id} onMouseDown={(event) => event.preventDefault()}
+                    <ProductLink slug={product.slug} onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setSearchOpen(false)}>
                       {product.name}
                       <span className="search-result-thumbnail" aria-hidden="true"><ProductArt product={product} /></span>

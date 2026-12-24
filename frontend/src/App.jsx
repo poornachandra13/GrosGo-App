@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import BottomNav from "./components/layout/BottomNav.jsx";
-import CategorySheet from "./components/ui/CategorySheet.jsx";
 import CartBar from "./components/layout/CartBar.jsx";
 import Footer from "./components/layout/footer.jsx";
 import Header from "./components/layout/Header.jsx";
@@ -61,7 +60,6 @@ function App(){
  if(!user)return <div className="app-shell auth-gate"><Routes location={location}><Route path="/create-account" element={<CreateAccount onLogin={register}/>}/><Route path="*" element={<LoginPage onLogin={login}/>}/></Routes></div>;
  return <WishlistProvider key={user.id} userId={user.id}><div className={`app-shell ${scrolled?"is-scrolled":""}`}>
   <ScrollTop/>
-  <CategorySheet cart={cart} add={add} decrement={decrement} onAdd={addFx}/>
   <Header cartCount={count} authenticated={true} onLogout={logout} userId={user.id} onDestination={()=>{}}/>
   <PageFrame><Routes location={location} key={location.pathname}>
     <Route path="/" element={<Home cart={cart} add={add} decrement={decrement} authenticated={true} userName={user.name} onAdd={addFx}/>}/>    <Route path="/all-products" element={<ProductListing key={location.search} cart={cart} add={add} decrement={decrement} onAdd={addFx}/>}/>
@@ -70,7 +68,7 @@ function App(){
     <Route path="/categories/*" element={<Navigate replace to={{ pathname: location.pathname.replace(/^\/categories/i, "/collections"), search: location.search, hash: location.hash }} />} />
     <Route path="/collections" element={<CategoriesPage/>}/>
     <Route path="/collections/:slug" element={<CategoryPage cart={cart} add={add} decrement={decrement} onAdd={addFx}/>}/>
-    <Route path="/products/:id" element={<ProductPage cart={cart} add={add} decrement={decrement} onAdd={addFx}/>}/>
+    <Route path="/products/:slug" element={<ProductPage cart={cart} add={add} decrement={decrement} onAdd={addFx}/>}/>
     <Route path="/deals" element={<DealsPage/>}/>
     <Route path="/deals/:slug" element={<DealPage cart={cart} add={add} decrement={decrement} onAdd={addFx}/>}/>
     <Route path="/combos" element={<CombosPage/>}/>

@@ -1,0 +1,27 @@
+﻿.coupon { margin: 18px 0 10px; }
+.coupon label, .coupon > div { display: flex; align-items: center; gap: 8px; }
+.coupon label { margin-bottom: 8px; font-weight: 700; font-size: 14px; color: #2e4626; }
+.coupon input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  background: #fff;
+  border: 1px solid #d5ddc9;
+  border-radius: 12px;
+  padding: 0 12px;
+  font-size: 16px;
+  color: #263a1f;
+}
+.coupon button {
+  border-radius: 12px;
+  background: #365e32;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  padding: 0 16px;
+  min-height: 44px;
+}
+.summary-card button:disabled { opacity: .55; cursor: not-allowed; }
+.coupon-message { color: #395632; font-size: 13px; overflow-wrap: anywhere; }
+.coupon-message button { background: none; border: 0; text-decoration: underline; color: inherit; }

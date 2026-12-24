@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { hideBroken } from "../../utils/helpers.js";
 
 
@@ -9,9 +9,9 @@ export default function CollectionGrid({ categories, heading }) {
     <section className="gg-collections md:mt-6">
       <style>{collectionStyles}</style>
       {heading}
-      <div className="gg-collection-grid md:grid md:grid-cols-8 md:gap-x-3 md:gap-y-5 md:px-0 md:pt-0">
-        {categories.map((c, index) => (
-          <Link key={c.slug} to={`/collections/${c.slug}`} className={`collection-card group md:flex min-w-0 md:flex-col md:items-center md:gap-1.5 md:rounded-[20px] md:text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gg-green active:scale-95 ${index >= 7 ? "md:hidden" : ""}`}>
+      <div className="gg-collection-grid md:grid md:grid-cols-6 md:gap-x-3 md:gap-y-5 md:px-0 md:pt-0">
+        {categories.map(c => (
+          <Link key={c.slug} to={`/collections/${c.slug}`} className={`collection-card group md:flex min-w-0 md:flex-col md:items-center md:gap-1.5 md:rounded-[20px] md:text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gg-green active:scale-95`}>
             <span aria-hidden="true" className="gg-collection-art md:relative md:grid md:aspect-square md:place-items-center md:overflow-hidden md:bg-gg-cream md:w-24 md:max-w-full md:rounded-full md:text-4xl md:shadow-md md:ring-[3px] md:ring-gg-paper">
               {c.image ? null : c.icon}
               {c.image && <img src={c.image} alt="" loading="lazy" onError={hideBroken} className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />}
@@ -19,12 +19,6 @@ export default function CollectionGrid({ categories, heading }) {
             <span className="gg-collection-name md:text-[13px] md:leading-tight md:text-gg-ink md:line-clamp-2 md:font-bold">{c.title}<ChevronRight className="md:hidden" aria-hidden="true" strokeWidth={3} /></span>
           </Link>
         ))}
-        <Link to="/collections" aria-label="See all collections" className="group hidden flex-col items-center gap-1.5 text-center active:scale-95 md:flex">
-          <span className="grid aspect-square w-24 max-w-full place-items-center rounded-full bg-gradient-to-br from-gg-green to-gg-dark text-gg-paper shadow-lg shadow-gg-green/30 ring-[3px] ring-gg-paper">
-            <ArrowRight size={26} strokeWidth={2.75} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
-          </span>
-          <span className="rounded-full bg-gg-green/10 px-2.5 py-0.5 text-[13px] font-extrabold leading-tight tracking-wide text-gg-green">See all</span>
-        </Link>
       </div>
     </section>
   );

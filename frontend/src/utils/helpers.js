@@ -1,5 +1,5 @@
 export const money = (n) => `£${Number(n).toFixed(2)}`;
-export const productPath = (id) => `/products/${id}`;
+export const productPath = (slug) => `/products/${encodeURIComponent(slug)}`;
 export const isProductPath = (pathname) => /^\/products\/[^/]+\/?$/.test(pathname);
 
 export const img = (id, w=900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=85`;

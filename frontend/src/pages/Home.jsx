@@ -2,11 +2,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import HomeHero from "../sections/home/HomeHero.jsx";
-import HomeHighlights from "../sections/home/HomeHighlights.jsx";
 import FilterChips from "../sections/home/FilterChips.jsx";
 import ProductTile from "../components/ui/ProductTile.jsx";
-import { PRODUCTS, bestSellerProducts, onePoundProducts, sortByPopularity } from "../data/products.js";
-import { CATEGORIES } from "../data/catalog.js";
+import { PRODUCTS, sortByPopularity } from "../data/products.js";
+import { CATEGORIES, productsForSlug } from "../data/catalog.js";
 import CollectionGrid from "../sections/home/CollectionGrid.jsx";
 
 function SectionTitle({ title, to }) {
@@ -75,26 +74,25 @@ function ProductRow({ title, to, items, cart, add, decrement, onAdd }) {
 export default function Home({ cart, add, decrement, authenticated, onAdd, userName }) {
   const [newIn, setNewIn] = useState(false);
   const allProducts = [...PRODUCTS].sort(sortByPopularity);
-  const bestSellers = bestSellerProducts(PRODUCTS);
-  const budgetProducts = onePoundProducts(allProducts);
+  const bestSellers = productsForSlug("best-sellers");
+  const budgetProducts = productsForSlug("1-or-less");
   const row = { cart, add, decrement, onAdd };
 
   return (
     <>
     <HomeHero />
-    <HomeHighlights />
     <FilterChips newIn={newIn} onChange={setNewIn} />
     <div className="mx-auto max-w-[1240px] pb-4 md:px-6 md:pb-10">
       {newIn && <ProductRow title="New in" to="/all-products" items={[...PRODUCTS].sort((a,b) => b.id - a.id).slice(0,12)} {...row} />}
-      <CollectionGrid categories={CATEGORIES} heading={<SectionTitle title={<Link to="/collections">Shop by collection</Link>} />} />
+      {budgetProducts.length > 0 && (
+        <ProductRow title="£1 or less" to="/all-products?collection=under-1" items={budgetProducts} {...row} />
+      )}
 
       {bestSellers.length > 0 && (
         <ProductRow title="Best sellers" to="/best-sellers" items={bestSellers} {...row} />
       )}
 
-      {budgetProducts.length > 0 && (
-        <ProductRow title="£1 or less" to="/all-products?collection=under-1" items={budgetProducts} {...row} />
-      )}
+      <CollectionGrid categories={CATEGORIES.slice(0, 6)} heading={<SectionTitle title="Shop by collection" to="/collections" />} />
 
       <ProductRow title="All products" to="/all-products" items={allProducts} {...row} />
 

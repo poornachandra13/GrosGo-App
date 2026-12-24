@@ -61,7 +61,8 @@ async function startStore() {
   try {
     const [{ loadCatalog }, rr, { MotionConfig }] = await Promise.all([import("./data/catalogStore.js"), import("react-router-dom"), import("motion/react")]);
     RR = rr;
-    await loadCatalog();                                // categories, products, deals and combos from MySQL
+    root.render(<div role="status" style={{ textAlign: "center", padding: 24 }}>Loading products...</div>);
+    await loadCatalog();
     const { default: App } = await import("./App.jsx"); // imported AFTER the data is in place (and before the global CSS, as in the original)
     // storefront styles are loaded only here, so they never leak into the admin panel
     await import("./styles.css"); await import("./mobile.css"); await import("./enhance.css");

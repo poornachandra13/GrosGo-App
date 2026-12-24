@@ -8,7 +8,7 @@ const options = [
   ["high", "Price: High to low"],
 ];
 
-function CollectionSort({ sort, setSort }) {
+function CollectionSort({ options, sort, setSort }) {
   const panel = useRef(null);
   useEffect(() => {
     function closeOutside(event) {
@@ -45,16 +45,17 @@ function CollectionSort({ sort, setSort }) {
 }
 
 export default function ProductSection({products,cart,add,decrement,onAdd,heading,bundleQuantity,collectionSort=false}){
+  const choices = collectionSort ? [["popular", "Collection order"], ...options.slice(1)] : options;
   const [sort,setSort]=useState("popular");const [query,setQuery]=useState("");
-  const list=useMemo(()=>{const p=products.filter(x=>x.name.toLowerCase().includes(query.toLowerCase()));if(sort==="low")p.sort((a,b)=>a.price-b.price);else if(sort==="high")p.sort((a,b)=>b.price-a.price);else p.sort((a,b)=>b.popularity-a.popularity);return p},[products,sort,query]);
+  const list=useMemo(()=>{const p=products.filter(x=>x.name.toLowerCase().includes(query.toLowerCase()));if(sort==="low")p.sort((a,b)=>a.price-b.price);else if(sort==="high")p.sort((a,b)=>b.price-a.price);else if(!collectionSort)p.sort((a,b)=>b.popularity-a.popularity);return p},[products,sort,query,collectionSort]);
   return <section className="collection-products">
     <div className="collection-products-head"><h2>{heading}</h2>
       <div className="sort-search">
         <label className="listing-search"><Search size={16}/><input aria-label="Find a product" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a product"/></label>
-        {collectionSort && <CollectionSort sort={sort} setSort={setSort} />}
+        {collectionSort && <CollectionSort options={choices} sort={sort} setSort={setSort} />}
         <label className="sort-select"><SlidersHorizontal size={15}/>
           <select aria-label="Sort products" value={sort} onChange={e=>setSort(e.target.value)}>
-            {options.map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+            {choices.map(([value,label]) => <option key={value} value={value}>{label}</option>)}
           </select><ChevronDown size={14}/>
         </label>
       </div>

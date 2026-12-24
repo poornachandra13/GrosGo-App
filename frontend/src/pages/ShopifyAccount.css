@@ -1,0 +1,20 @@
+﻿.shopify-profile { overflow-wrap: anywhere; }
+.shopify-profile .pf-panel { min-width: 0; min-height: 0; }
+.shopify-profile .pf-action { text-align: left; }
+.shopify-profile .pf-action small { display: block; margin-top: 3px; }
+.shopify-profile .pf-order, .shopify-profile .pf-address {
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.shopify-profile .pf-order-top { justify-content: space-between; gap: 12px; }
+.shopify-profile .pf-address-form {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+  padding: 4px;
+}
+.shopify-profile .pf-address-form input { font-size: 16px; }
+.shopify-profile .pf-tabs { margin-inline: 0; padding-inline: 0; }
+.shopify-profile .pf-tabs button { white-space: nowrap; }
+.shopify-profile .pf-avatar, .shopify-profile .pf-avatar span { animation: none; }

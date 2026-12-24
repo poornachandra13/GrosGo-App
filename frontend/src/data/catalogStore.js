@@ -1,5 +1,3 @@
-import { storefrontSettings } from "./storeSettings.js";
-
 import { PRODUCTS, ART } from "./products.js";
 
 import {
@@ -25,7 +23,18 @@ export async function loadCatalog() {
       getShopifyCollections(),
     ]);
 
-    // Update categories
+    const byId = new Map(products.map(product => [product.id, product]));
+    for (const category of categories) {
+      for (const id of category.productIds) {
+        const product = byId.get(id);
+        if (!product) throw new Error("Missing product in " + category.title + ". Please retry.");
+        // Keep a single breadcrumb for the product detail page only.
+        product.categorySlug ||= category.slug;
+        product.category ||= category.title;
+      }
+    }
+
+    swap(PRODUCTS, [...byId.values()]);
     swap(CATEGORIES, categories);
 
     Object.keys(CAT_TINT).forEach(key => {
@@ -41,18 +50,14 @@ export async function loadCatalog() {
       delete ART[key];
     });
 
-    // Update products
-    swap(PRODUCTS, products);
 
     // These custom features need a separate
     // migration to Shopify-compatible data.
     swap(DEALS, []);
     swap(COMBOS, []);
 
-    console.log("GrosGo Shopify catalogue loaded:", {
-      products: PRODUCTS.length,
-      categories: CATEGORIES.length,
-    });
+    console.table(categories.map(c => ({ collection: c.title, products: c.productIds.length })));
+    console.log("Unique Shopify products:", PRODUCTS.length);
 
     return true;
 
