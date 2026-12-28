@@ -1,6 +1,8 @@
+import AccountPhone from "../components/ui/AccountPhone.jsx";
+import { accountPhone, validEmail } from "../utils/accountFields.js";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound, X } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, UserRound, X } from "lucide-react";
 import { PW_RULES, pwMissing, pwMessage } from "../utils/password.js";
 import PasswordInput from "../components/ui/PasswordInput.jsx";
 import AuthLayout from "./AuthLayout.jsx";
@@ -8,7 +10,7 @@ import AuthLayout from "./AuthLayout.jsx";
 export default function CreateAccount({ onLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [tried, setTried] = useState(false);
@@ -25,8 +27,10 @@ export default function CreateAccount({ onLogin }) {
     setTried(true);
     const er = {};
     if (name.trim().length < 2) er.name = "Please enter your full name (at least 2 letters).";
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) er.email = "Please enter a valid email address.";
-    if (!phone.trim()) er.phone = "Please enter your mobile number.";
+    if (!validEmail(email)) er.email = "Please enter a valid email address.";
+    let phone;
+    try { phone = accountPhone(Object.fromEntries(new FormData(e.currentTarget)), true); }
+    catch (err) { er.phone = err.message; }
     if (pwMissing(password).length) er.password = pwMessage(password);
     setErrors(er); setFormError("");
     if (Object.keys(er).length) { setShake((s) => s + 1); setFormError("Please fix the highlighted details to create your account."); return; }
@@ -55,12 +59,7 @@ export default function CreateAccount({ onLogin }) {
           {errors.email && <small className="al-err">{errors.email}</small>}
         </label>
 
-        <label className="al-label al-i" style={i(4)}><span className="auth-caption">Mobile number</span>
-          <div className={`al-field ${errors.phone ? "invalid" : ""}`}><Phone size={18} />
-            <input type="tel" name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Mobile number" autoComplete="tel" maxLength={40} required aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "signup-phone-error" : undefined} />
-          </div>
-          {errors.phone && <small id="signup-phone-error" className="al-err">{errors.phone}</small>}
-        </label>
+        <AccountPhone required disabled={busy} error={errors.phone} />
 
         <label className="al-label al-i" style={i(5)}><span className="auth-caption">Create password</span>
           <div className={`al-field ${errors.password ? "invalid" : ""}`}><LockKeyhole size={18} />

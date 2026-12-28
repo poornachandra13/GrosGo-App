@@ -1,0 +1,15 @@
+﻿.account-phone { display:grid; gap:7px; color:#416236; font-size:12px; font-weight:700; min-width:0; }
+.account-phone .phone-fields { display:grid; grid-template-columns:88px minmax(0,1fr); gap:8px; }
+.dial-selector { position:relative; display:flex; align-items:center; justify-content:space-between; padding:0 13px; border:1px solid #d4dfc9; border-radius:14px; background:#fffdf5; color:#263a1f; font-size:16px; font-weight:500; }
+.dial-selector::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+.dial-selector:focus-within { outline:2px solid #416236; }
+.account-phone .dial-selector select { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.account-phone .phone-fields :is(input,select) {
+  width:100%; min-width:0; height:48px; padding:0 10px; color:#263a1f; font-family:inherit; font-weight:500; font-size:16px;
+  background:#fffdf5; border:1px solid #d4dfc9; border-radius:14px; text-overflow:ellipsis;
+}
+.account-phone .phone-fields :disabled { opacity:.65; }
+.account-phone .phone-fields :focus { outline:2px solid #416236; outline-offset:1px; }
+.grocery-auth .account-phone { margin-bottom:13px; }
+.grocery-auth .phone-fields :is(input,select) { background:white; }
+.account-phone .phone-fields .dial-selector select:disabled { opacity:0; cursor:default; }

@@ -1,3 +1,5 @@
+import AccountPhone from "../components/ui/AccountPhone.jsx";
+import { accountPhone, validEmail } from "../utils/accountFields.js";
 import { useEffect, useState } from "react";
 import { addAddress, fetchCustomer, updateAddress, updateProfile } from "../shopify/customer.js";
 import { money } from "../utils/helpers.js";
@@ -15,6 +17,8 @@ const FIELDS = { address1: "Address", address2: "Flat or unit (optional)", city:
 
 export default function ShopifyAccount({ onLogout, onProfileUpdated }) {
   const [editingProfile, setEditingProfile] = useState(false);
+  const [draftEmail, setDraftEmail] = useState("");
+  const emailValid = validEmail(draftEmail);
   const [tab, setTab] = useState(window.location.pathname === "/tracking" ? "My Orders" : "Overview");
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -32,6 +36,8 @@ export default function ShopifyAccount({ onLogout, onProfileUpdated }) {
     setSaving(true);
     setError("");
     try {
+      if (!validEmail(fields.email)) throw new Error("Enter a valid email address.");
+      fields.phone = accountPhone(fields);
       const customer = await updateProfile(fields);
       setMe(current => ({ ...current, ...customer }));
       onProfileUpdated(customer);
@@ -110,15 +116,23 @@ export default function ShopifyAccount({ onLogout, onProfileUpdated }) {
             <form className="pf-address-form pf-edit-form" onSubmit={saveProfile}>
               <label>First name<input name="firstName" autoComplete="given-name" defaultValue={me.firstName ?? ""} required pattern=".*\S.*" disabled={saving} /></label>
               <label>Last name<input name="lastName" autoComplete="family-name" defaultValue={me.lastName ?? ""} disabled={saving} /></label>
-              <label>Email<input name="email" type="email" autoComplete="email" defaultValue={me.email ?? ""} required disabled={saving} /></label>
-              <label>Phone<input name="phone" type="tel" autoComplete="tel" defaultValue={me.phone ?? ""} disabled={saving} /></label>
-              <button className="button button-dark" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
+              <label>Email
+                <input name="email" type="email" autoComplete="email" autoCapitalize="none" maxLength={254}
+                  value={draftEmail} required disabled={saving} aria-invalid={!emailValid}
+                  aria-describedby={emailValid ? undefined : "profile-email-error"}
+                  onChange={event => setDraftEmail(event.target.value.replace(/\s/g, ""))} />
+                {!emailValid && <small id="profile-email-error" role="status" style={{color:"#a53317"}}>
+                  Enter valid mail address
+                </small>}
+              </label>
+              <AccountPhone initial={me.phone} disabled={saving} />
+              <button className="button button-dark" disabled={saving || !emailValid}>{saving ? "Saving..." : "Save changes"}</button>
               <button type="button" className="button pf-cancel" disabled={saving} onClick={() => { setEditingProfile(false); setError(""); }}>Cancel</button>
             </form>
           ) : (
             <div className="pf-address-row">
               <div><b>{name}</b><p>{me.email}</p>{me.phone && <p>{me.phone}</p>}</div>
-              <button type="button" className="pf-edit-icon" aria-label="Edit profile" title="Edit profile" onClick={() => setEditingProfile(true)}>
+              <button type="button" className="pf-edit-icon" aria-label="Edit profile" title="Edit profile" onClick={() => { setDraftEmail(me.email ?? ""); setEditingProfile(true); }}>
                 <Pencil size={18} aria-hidden="true" />
               </button>
             </div>

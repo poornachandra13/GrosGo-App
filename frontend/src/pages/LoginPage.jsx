@@ -1,3 +1,4 @@
+import { validEmail } from "../utils/accountFields.js";
 import { storefrontSettings } from "../data/storeSettings.js";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -59,7 +60,7 @@ export default function LoginPage({ onLogin }) {
   const submit = async (e) => {
     e.preventDefault();
     const er = {};
-    if (!identifier.trim()) er.identifier = "Enter your email address.";
+    if (!validEmail(identifier)) er.identifier = "Enter a valid email address.";
     if (!password) er.password = "Please enter your password.";
     setErrors(er); setFormError("");
     if (Object.keys(er).length) { setShake((s) => s + 1); return; }
@@ -78,7 +79,7 @@ export default function LoginPage({ onLogin }) {
 
         <label className="al-label al-i" style={i(3)}><span className="auth-caption">Email address</span>
           <div className={`al-field ${errors.identifier ? "invalid" : ""}`}><Mail size={18} />
-            <input inputMode="email" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="Email address" autoComplete="username" autoCapitalize="none" />
+            <input type="email" inputMode="email" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="Email address" autoComplete="username" autoCapitalize="none" />
           </div>
           {errors.identifier && <small className="al-err">{errors.identifier}</small>}
         </label>

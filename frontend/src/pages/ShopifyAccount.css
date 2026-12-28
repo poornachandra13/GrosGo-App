@@ -54,3 +54,5 @@
 .pf-edit-form .pf-cancel:focus-visible { outline: 2px solid #416236; outline-offset: -3px; }
 .pf-edit-form .pf-cancel:disabled { opacity: .5; cursor: default; }
 .pf-address .pf-edit-form { display: grid; gap: 12px; margin: 0; }
+.shopify-profile .pf-edit-form input[aria-invalid="true"] { border-color:#b84125; }
+.shopify-profile .pf-edit-form .button:disabled { opacity:.55; cursor:default; }
