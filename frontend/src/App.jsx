@@ -74,7 +74,7 @@ function App(){
     <Route path="/combos" element={<CombosPage/>}/>
     <Route path="/combos/:slug" element={<ComboPage cart={cart} add={add} decrement={decrement} onAdd={addFx} onBundle={addBundle}/>}/>
     <Route path="/cart" element={<CartPage cart={cart} add={add} decrement={decrement} remove={remove} subtotal={subtotal} onPaid={()=>{replace({});navigate("/profile")}}/>}/>
-    {["/profile","/tracking"].map(p=><Route key={p} path={p} element={<ShopifyAccount onLogout={logout}/>}/>)}
+    {["/profile","/tracking"].map(p=><Route key={p} path={p} element={<ShopifyAccount onLogout={logout} onProfileUpdated={customer => setUser(asUser(customer))}/>}/>)}
     {["/login","/create-account"].map(p=><Route key={p} path={p} element={<Navigate to="/" replace/>}/>)}
     <Route path="/checkout" element={<Navigate to="/cart" replace/>}/>
     <Route path="/store-locations" element={<StoreLocationsPage/>}/>

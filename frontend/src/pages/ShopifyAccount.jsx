@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { addAddress, fetchCustomer } from "../shopify/customer.js";
+import { addAddress, fetchCustomer, updateAddress, updateProfile } from "../shopify/customer.js";
 import { money } from "../utils/helpers.js";
 
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, LogOut, Pencil } from "lucide-react";
 import { PROFILE_TABS } from "../data/profile.js";
 import "./ShopifyAccount.css";
 
@@ -11,11 +11,13 @@ const tabs = PROFILE_TABS.filter(({ id }) =>
 );
 
 const label = (v) => (v || "").replaceAll("_", " ").toLowerCase();
-const FIELDS = { address1: "Address", city: "Town or city", zip: "Postcode" };
+const FIELDS = { address1: "Address", address2: "Flat or unit (optional)", city: "Town or city", zip: "Postcode" };
 
-export default function ShopifyAccount({ onLogout }) {
+export default function ShopifyAccount({ onLogout, onProfileUpdated }) {
+  const [editingProfile, setEditingProfile] = useState(false);
   const [tab, setTab] = useState(window.location.pathname === "/tracking" ? "My Orders" : "Overview");
   const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [me, setMe] = useState(null);
   const [error, setError] = useState("");
   const load = () => fetchCustomer().then(setMe).catch((e) => setError(e.message));
@@ -24,14 +26,37 @@ export default function ShopifyAccount({ onLogout }) {
     const timer = setInterval(load, 30000);
     return () => clearInterval(timer);
   }, []);
-  const save = async (e) => {
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    setSaving(true);
+    setError("");
+    try {
+      const customer = await updateProfile(fields);
+      setMe(current => ({ ...current, ...customer }));
+      onProfileUpdated(customer);
+      setEditingProfile(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const save = async (e, id) => {
     e.preventDefault();
     const form = e.currentTarget;
     setSaving(true);
     setError("");
     try {
-      await addAddress({ ...Object.fromEntries(new FormData(form)), country: "United Kingdom" });
-      form.reset(); await load();
+      const fields = Object.fromEntries(new FormData(form));
+      if (id) {
+        await updateAddress(id, fields);
+        setEditingId(null);
+      } else {
+        await addAddress({ ...fields, country: "United Kingdom" });
+        form.reset();
+      }
+      await load();
     } catch (err) { setError(err.message); } finally { setSaving(false); }
   };
   if (!me) return <div className="wrap page-content" role="status">{error || "Loading your account..."}</div>;
@@ -58,7 +83,7 @@ export default function ShopifyAccount({ onLogout }) {
         <nav className="pf-tabs" aria-label="Account sections">
           {tabs.map(({ id, icon: Icon }) => (
             <button key={id} className={tab === id ? "active" : ""} aria-pressed={tab === id}
-              onClick={() => setTab(id)}>
+              disabled={saving} onClick={() => { setEditingProfile(false); setTab(id); }}>
               {tab === id && <span className="pf-pill" />}
               <Icon size={17} /><span>{id}</span>
             </button>
@@ -81,7 +106,23 @@ export default function ShopifyAccount({ onLogout }) {
           <h3 className="pf-sub">Latest order</h3>
         </>}
         {tab === "My Profile" && <div className="pf-address">
-          <b>{name}</b><p>{me.email}</p>{me.phone && <p>{me.phone}</p>}
+          {editingProfile ? (
+            <form className="pf-address-form pf-edit-form" onSubmit={saveProfile}>
+              <label>First name<input name="firstName" autoComplete="given-name" defaultValue={me.firstName ?? ""} required pattern=".*\S.*" disabled={saving} /></label>
+              <label>Last name<input name="lastName" autoComplete="family-name" defaultValue={me.lastName ?? ""} disabled={saving} /></label>
+              <label>Email<input name="email" type="email" autoComplete="email" defaultValue={me.email ?? ""} required disabled={saving} /></label>
+              <label>Phone<input name="phone" type="tel" autoComplete="tel" defaultValue={me.phone ?? ""} disabled={saving} /></label>
+              <button className="button button-dark" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
+              <button type="button" className="button pf-cancel" disabled={saving} onClick={() => { setEditingProfile(false); setError(""); }}>Cancel</button>
+            </form>
+          ) : (
+            <div className="pf-address-row">
+              <div><b>{name}</b><p>{me.email}</p>{me.phone && <p>{me.phone}</p>}</div>
+              <button type="button" className="pf-edit-icon" aria-label="Edit profile" title="Edit profile" onClick={() => setEditingProfile(true)}>
+                <Pencil size={18} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>}
         {(overview || tab === "My Orders") && <>
           {!orders.length && <p>No orders yet.</p>}
@@ -98,14 +139,33 @@ export default function ShopifyAccount({ onLogout }) {
           ))}
         </>}
         {tab === "My Addresses" && <>
-          {addresses.map(a => <div className="pf-address" key={a.id}>{a.formatted.join(", ")}</div>)}
+          {addresses.map(a => <div className="pf-address" key={a.id}>
+            {editingId === a.id ? (
+              <form className="pf-address-form pf-edit-form" onSubmit={e => save(e, a.id)}>
+                {Object.entries(FIELDS).map(([field, text]) => (
+                  <label key={field}>{text}<input name={field} defaultValue={a[field] ?? ""} required={field !== "address2"} disabled={saving} /></label>
+                ))}
+                <button className="button button-dark" disabled={saving}>{saving ? "Saving..." : "Save changes"}</button>
+                <button type="button" className="button pf-cancel" disabled={saving} onClick={() => { setEditingId(null); setError(""); }}>Cancel</button>
+              </form>
+            ) : (
+              <div className="pf-address-row">
+                <span>{a.formatted.join(", ")}</span>
+                <button type="button" className="pf-edit-icon" aria-label={`Edit ${a.formatted.join(", ")}`} title="Edit address" disabled={saving || !!editingId} onClick={() => setEditingId(a.id)}>
+                  <Pencil size={18} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>)}
+          {!editingId && <>
           <h3 className="pf-sub">New delivery address</h3>
-          <form className="pf-address-form" onSubmit={save}>
+          <form className="pf-address-form" onSubmit={e => save(e)}>
             {Object.entries(FIELDS).map(([field, text]) => (
-              <label key={field}>{text}<input name={field} required /></label>
+              <label key={field}>{text}<input name={field} required={field !== "address2"} /></label>
             ))}
             <button className="button button-dark" disabled={saving}>{saving ? "Saving..." : "Add address"}</button>
           </form>
+          </>}
         </>}
       </section>
     </div>

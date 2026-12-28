@@ -7,11 +7,17 @@ import { PRODUCTS } from "../../data/products.js";
 import { NAV } from "../../data/site.js";
 import ProductArt from "../ui/ProductArt.jsx";
 import ProductLink from "../ui/ProductLink.jsx";
+import { useWishlist } from "../../hooks/useWishlist.jsx";
 import "../../header.css";
 
 const NAV_ICONS={"HOME":Home,"ALL PRODUCTS":Star,"COLLECTIONS":LayoutGrid,"DEALS":Tag,"COMBOS":Gift};
 const NavIcon=({label})=>{const I=NAV_ICONS[label];return I?<I size={17}/>:null};
+function CountBadge({ count }) {
+  return <AnimatePresence>{count>0&&<motion.span className="cart-count" key={count} initial={{opacity:0,y:5,scale:.7}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-3,scale:.7}}>{count}</motion.span>}</AnimatePresence>;
+}
+
 export default function Header({cartCount,authenticated,onLogout,userId,onDestination}){
+  const wishlistCount = useWishlist().ids.length;
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const searchInput = useRef(null);
@@ -88,8 +94,8 @@ export default function Header({cartCount,authenticated,onLogout,userId,onDestin
       </form>
       <div className="header-actions">
         {!authenticated?<button className="sign-in" onClick={()=>navigate("/login")}><UserRound size={17}/> <span>Sign in</span></button>:<button className="icon-button profile-shortcut" aria-label="Profile" onClick={()=>navigate("/profile")}><CircleUserRound/></button>}
-        <Link className="icon-button wishlist-shortcut" aria-label="Wishlist" to="/wishlist"><Heart /></Link>
-        <button className="icon-button cart-shortcut" aria-label="Shopping cart" onClick={()=>navigate("/cart")}><ShoppingBag/><AnimatePresence>{cartCount>0&&<motion.span className="cart-count" key={cartCount} initial={{opacity:0,y:5,scale:.7}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-3,scale:.7}}>{cartCount}</motion.span>}</AnimatePresence></button>
+        <Link className="icon-button wishlist-shortcut" aria-label={`Wishlist (${wishlistCount})`} to="/wishlist"><Heart /><CountBadge count={wishlistCount} /></Link>
+        <button className="icon-button cart-shortcut" aria-label="Shopping cart" onClick={()=>navigate("/cart")}><ShoppingBag/><CountBadge count={cartCount} /></button>
       </div>
     </div>
     <div className={`nav-backdrop ${mobileOpen?"show":""}`} onClick={()=>setMobileOpen(false)}/>

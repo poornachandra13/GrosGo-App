@@ -1,7 +1,7 @@
 ﻿import { Link } from "react-router-dom";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { FaApple, FaFacebook, FaInstagram, FaWhatsapp, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { FaApple, FaFacebook, FaInstagram, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { SiApplepay } from "react-icons/si";
 import { Amex, Diners, Discover, Maestro, Mastercard, Unionpay, Visa } from "react-payment-logos/dist/esm/flat-rounded";
 import { storefrontSettings, policyTitles } from "../../data/storeSettings.js";
@@ -61,10 +61,8 @@ function SocialPayments() {
 
 const contact = {
   phone: "+44 7448220381",
-  whatsapp: "+44 7448220381",
   address: "66B Hereford Road, Feltham, TW13 5BS, United Kingdom",
   visitPhone: "",
-  email: "",
 };
 
 function PhoneLink({ number }) {
@@ -74,7 +72,6 @@ function PhoneLink({ number }) {
 export default function Footer() {
   const { general, storefrontLocations } = storefrontSettings;
   const location = storefrontLocations?.[0];
-  const email = contact.email || general.supportEmail;
   const address = general.storeAddress || contact.address || location?.address;
   return <footer className="footer store-footer">
     <style>{footerStyles}</style>
@@ -85,13 +82,9 @@ export default function Footer() {
         <h2>Contact Us</h2>
         <PhoneLink number={contact.phone || location?.phone} />
         <a className="footer-detail" href={"mailto:" + general.supportEmail}><Mail />{general.supportEmail}</a>
-        {contact.whatsapp && <>
-          <h2>Chat With Us</h2>
-          <a className="footer-detail" href={"https://wa.me/" + contact.whatsapp.replace(/\D/g, "")}><FaWhatsapp />{contact.whatsapp}</a>
-        </>}
       </div>
       <div className="footer-contact">
-        <h2>Visit / Contact</h2>
+        <h2>Visit us at</h2>
         {address && (
           <a className="footer-detail" href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address)}
             target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
@@ -99,7 +92,6 @@ export default function Footer() {
           </a>
         )}
         <PhoneLink number={contact.visitPhone || location?.phone} />
-        <a className="footer-detail" href={"mailto:" + email}><Mail />{email}</a>
       </div>
     </div>
     <div className="wrap footer-bottom">

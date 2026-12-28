@@ -18,3 +18,39 @@
 .shopify-profile .pf-tabs { margin-inline: 0; padding-inline: 0; }
 .shopify-profile .pf-tabs button { white-space: nowrap; }
 .shopify-profile .pf-avatar, .shopify-profile .pf-avatar span { animation: none; }
+
+.pf-address-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.pf-edit-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d4e1c5;
+  border-radius: 50%;
+  background: #eaf1dc;
+  color: #34532c;
+  cursor: pointer;
+  transition: background-color .18s, color .18s;
+}
+.pf-edit-icon:enabled:is(:hover, :active) { background: #416236; color: #fff8e6; }
+.pf-edit-icon:focus-visible { outline: 2px solid #416236; outline-offset: 3px; }
+.pf-edit-icon:disabled { opacity: .5; cursor: default; }
+.pf-edit-form .button.pf-cancel {
+  background: #fffdf5;
+  border: 1px solid #a9be98;
+  color: #34532c;
+  text-decoration: none;
+  box-shadow: none;
+}
+.pf-edit-form .pf-cancel:enabled:hover { background: #eaf1dc; border-color: #658757; }
+.pf-edit-form .pf-cancel:enabled:active { background: #dce9cc; }
+.pf-edit-form .pf-cancel:focus-visible { outline: 2px solid #416236; outline-offset: -3px; }
+.pf-edit-form .pf-cancel:disabled { opacity: .5; cursor: default; }
+.pf-address .pf-edit-form { display: grid; gap: 12px; margin: 0; }

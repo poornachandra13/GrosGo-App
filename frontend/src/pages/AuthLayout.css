@@ -80,3 +80,10 @@
   text-decoration:underline; text-underline-offset:3px;
 }
 .auth-recovery .al-sub { margin:0; line-height:1.5; }
+
+.grocery-auth button:is(.al-forgot, .auth-return) {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}

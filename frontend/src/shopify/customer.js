@@ -16,8 +16,8 @@ export async function fetchCustomer() {
   if (!token) return null;
   const { customer } = await shopifyRequest(`query($token: String!) {
     customer(customerAccessToken: $token) {
-      id email phone firstName displayName
-      addresses(first: 20) { nodes { id formatted } }
+      id email phone firstName lastName displayName
+      addresses(first: 20) { nodes { id formatted address1 address2 city zip } }
       orders(first: 30, sortKey: PROCESSED_AT, reverse: true) { nodes {
         id name processedAt financialStatus fulfillmentStatus
         totalPrice { amount }
@@ -50,6 +50,29 @@ export async function registerCustomer(name, email, phone, password) {
   }`, { input: { firstName, lastName: rest.join(" "), email, phone: digits, password } });
   check(data.customerCreate);
   return loginCustomer(email, password);
+}
+
+export async function updateProfile({ firstName, lastName, email, phone }) {
+  const number = phone.replace(/[\s()-]/g, "").replace(/^0(?!0)/, "+44").replace(/^00/, "+");
+  const data = await shopifyRequest(`mutation($token: String!, $customer: CustomerUpdateInput!) {
+    customerUpdate(customerAccessToken: $token, customer: $customer) {
+      customer { id email phone firstName lastName displayName }
+      customerUserErrors { code message }
+    }
+  }`, {
+    token: getCustomerToken(),
+    customer: { firstName, lastName, email, phone: number || null },
+  });
+  return check(data.customerUpdate).customer;
+}
+
+export async function updateAddress(id, address) {
+  const data = await shopifyRequest(`mutation($token: String!, $id: ID!, $address: MailingAddressInput!) {
+    customerAddressUpdate(customerAccessToken: $token, id: $id, address: $address) {
+      customerUserErrors { code message }
+    }
+  }`, { token: getCustomerToken(), id, address });
+  check(data.customerAddressUpdate);
 }
 
 export async function addAddress(address) {

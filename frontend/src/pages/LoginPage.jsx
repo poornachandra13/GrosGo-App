@@ -4,8 +4,46 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { isProductPath } from "../utils/helpers.js";
 import AuthLayout from "./AuthLayout.jsx";
+import { requestReset } from "../shopify/recovery.js";
+
+function Recovery({ initial, onBack }) {
+  const [value, setValue] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await requestReset(value);
+      setSent(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <AuthLayout badge={<Mail />} title={sent ? "Check your email" : "Forgot password?"}
+    subtitle={sent ? "If the details match an account, a reset link will be sent to its registered email." : "Enter the email or mobile number you used to sign up. We’ll email you a reset link."}>
+    <form className="al-form" onSubmit={submit}>
+      {!sent && <>
+        <label className="al-label"><span className="auth-caption">Email or mobile number</span>
+          <div className="al-field"><Mail size={18} />
+            <input required autoComplete="username" autoCapitalize="none" placeholder="Email or mobile number"
+              value={value} disabled={busy} onChange={e => setValue(e.target.value)} />
+          </div>
+        </label>
+        {error && <div role="alert" className="al-formerr">{error}</div>}
+        <button className="al-btn primary" disabled={busy}>{busy ? "Sending…" : "Send reset link"} <ArrowRight size={17} /></button>
+      </>}
+      <button type="button" className="auth-return" disabled={busy} onClick={onBack}>Back to login</button>
+    </form>
+  </AuthLayout>;
+}
 
 export default function LoginPage({ onLogin }) {
+  const [recovering, setRecovering] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -31,6 +69,7 @@ export default function LoginPage({ onLogin }) {
     setBusy(false);
   };
 
+  if (recovering) return <Recovery initial={identifier} onBack={() => setRecovering(false)} />;
   return (
     <AuthLayout>
       <form className="al-form" onSubmit={submit} noValidate>
@@ -51,6 +90,9 @@ export default function LoginPage({ onLogin }) {
           </div>
           {errors.password && <small className="al-err">{errors.password}</small>}
         </label>
+        <button type="button" className="al-forgot" disabled={busy} onClick={() => {
+          setPassword(""); setShow(false); setErrors({}); setFormError(""); setRecovering(true);
+        }}>Forgot password?</button>
         <button className="al-btn primary al-i" style={i(6)} type="submit" disabled={busy}>{busy ? "Signing in…" : "Log in"} <ArrowRight size={17} /></button>
         {storefrontSettings.accounts.registration && <p className="al-signup-signin al-i" style={i(7)}>New to GrosGo? <Link to="/create-account">Sign up</Link></p>}
       </form>
