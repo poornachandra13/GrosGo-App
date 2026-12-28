@@ -1,7 +1,7 @@
 ﻿import { Link } from "react-router-dom";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { FaApple, FaFacebook, FaInstagram, FaXTwitter, FaYoutube } from "react-icons/fa6";
+import { FaApple } from "react-icons/fa6";
 import { SiApplepay } from "react-icons/si";
 import { Amex, Diners, Discover, Maestro, Mastercard, Unionpay, Visa } from "react-payment-logos/dist/esm/flat-rounded";
 import { storefrontSettings, policyTitles } from "../../data/storeSettings.js";
@@ -11,10 +11,6 @@ const links = {
   qr: "https://grosgo.co.uk/",
   playStore: "",
   appStore: "",
-  instagram: "https://www.instagram.com/",
-  x: "https://x.com/",
-  facebook: "https://www.facebook.com/",
-  youtube: "https://www.youtube.com/",
 };
 
 function BrandLink({ href, children, ...props }) {
@@ -36,21 +32,8 @@ function AppDownload() {
   </div>;
 }
 
-const social = [
-  ["Instagram", links.instagram, FaInstagram],
-  ["X", links.x, FaXTwitter],
-  ["Facebook", links.facebook, FaFacebook],
-  ["YouTube", links.youtube, FaYoutube],
-];
-
-function SocialPayments() {
+function Payments() {
   return <div className="footer-networks">
-    <h2>Social</h2>
-    <div className="footer-socials">
-      {social.map(([name, href, Icon]) => (
-        <a key={name} href={href} target="_blank" rel="noopener noreferrer" title={name} aria-label={name}><Icon className={name.toLowerCase()} aria-hidden="true" /></a>
-      ))}
-    </div>
     <h2>Secure Payments by</h2>
     <div className="footer-payments" role="img" aria-label="American Express, Apple Pay, Diners Club, Discover, Google Pay, Maestro, Mastercard, Shop Pay, UnionPay, Visa">
       <Amex /><span><SiApplepay /></span><Diners /><Discover /><span><img src="/logo/google-pay.svg" alt="" /></span>
@@ -77,7 +60,7 @@ export default function Footer() {
     <style>{footerStyles}</style>
     <div className="wrap footer-content">
       <AppDownload />
-      <SocialPayments />
+      <Payments />
       <div className="footer-contact">
         <h2>Contact Us</h2>
         <PhoneLink number={contact.phone || location?.phone} />
@@ -161,9 +144,9 @@ const footerStyles = `
 .store-footer .footer-download { display: grid; justify-items: center; gap: 12px; }
 .store-footer .footer-download h2 { margin: 8px 0 0; font-size: 16px; text-align: center; }
 .footer-download svg { display: block; }
-.footer-stores, .footer-socials { display: flex; gap: 10px; flex-wrap: wrap; }
+.footer-stores { display: flex; gap: 10px; flex-wrap: wrap; }
 .footer-stores { justify-content: center; }
-.footer-stores > *, .footer-socials > * {
+.footer-stores > * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -180,20 +163,6 @@ const footerStyles = `
 }
 .footer-stores small { display: block; font-size: 9px; }
 .footer-stores svg { font-size: 21px; }
-.footer-socials { margin-bottom: 40px; }
-.footer-socials > * { width: 42px; height: 42px; font-size: 20px; border-radius: 50%; border: 1px solid #ffffffad; }
-.footer-socials svg { width: 23px; height: 23px; }
-.footer-socials .instagram {
-  padding: 3px;
-  border-radius: 27%;
-  background: radial-gradient(circle at 28% 105%, #ffdc80 5%, #fcaf45 21%, #fd1d1d 40%, #c13584 63%, #833ab4 81%, #405de6);
-}
-.footer-socials .facebook { color: #0866ff; background: white; border-radius: 50%; }
-.footer-socials .youtube {
-  width: 26px;
-  color: #ff0033;
-  background: linear-gradient(white, white) center / 48% 48% no-repeat;
-}
 .footer-payments { display: grid; grid-template-columns: repeat(5, minmax(0, 46px)); gap: 8px; }
 .footer-payments > * { width: 100%; height: auto; aspect-ratio: 1.56; border-radius: 4px; }
 .footer-payments span { display: grid; place-items: center; background: white; color: black; }
@@ -224,7 +193,6 @@ const footerStyles = `
 }
 @media (min-width: 1081px) {
   .store-footer .footer-content > :not(.footer-download) { padding-top: 48px; }
-  .store-footer .footer-socials { margin-bottom: 56px; }
 }
 @media (max-width: 1080px) {
   .store-footer .footer-content {
@@ -240,9 +208,7 @@ const footerStyles = `
   .footer-download > a > svg { width: 112px; height: 112px; }
   .footer-stores > * { min-height: 44px; }
   .footer-networks { text-align: center; align-self: center; }
-  .footer-socials, .footer-payments { justify-content: center; }
-  .footer-socials { margin-bottom: 28px; gap: 14px; }
-  .footer-socials > * { width: 44px; height: 44px; }
+  .footer-payments { justify-content: center; }
   .store-footer .footer-contact {
     border-top: 1px solid #ffffff33;
     padding-top: 22px;
@@ -268,7 +234,6 @@ const footerStyles = `
   .footer-download .footer-home, .footer-download h2 { grid-column: 1 / -1; }
   .footer-stores { flex-direction: column; }
   .footer-networks { border-top: 1px solid #ffffff33; padding-top: 20px; }
-  .footer-socials { margin-bottom: 22px; }
   .store-footer .footer-contact { padding-top: 18px; }
   .store-footer .footer-bottom {
     flex-direction: column;

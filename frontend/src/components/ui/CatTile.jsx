@@ -17,7 +17,6 @@ export default function CatTile({c,i,big,items}){
       <span className="ct-shade"/><span className="ct-glare"/>
       <span className="ct-count">{items.length} items</span>
       <div className="ct-panel">
-        <span className="ct-chip" style={{background:`linear-gradient(135deg,${tint[0]},${tint[1]})`}}>{c.icon}</span>
         <div className="ct-text"><h2>{c.title}</h2><p>{c.sub}</p></div>
         <span className="ct-go"><ArrowRight size={17}/></span>
       </div>
