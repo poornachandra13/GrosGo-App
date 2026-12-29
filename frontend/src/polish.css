@@ -294,9 +294,6 @@ button, .bn-item, .qa-card, .product-card, .hv-btn { -webkit-user-select: none; 
                 inset 0 -1px 0 rgba(65, 98, 54, .10),
                 inset 0 0 0 1px rgba(255, 255, 255, .25) !important;
   }
-  html body .bottom-nav.tucked:not(:has(:focus-visible)) {
-    translate: 0 calc(100% + 40px + env(safe-area-inset-bottom, 0px));
-  }
   @media (prefers-reduced-motion: reduce) {
     html body .bottom-nav { transition: none; }
   }
@@ -307,4 +304,33 @@ button, .bn-item, .qa-card, .product-card, .hv-btn { -webkit-user-select: none; 
   }
   html body .bottom-nav .bn-item { color: #3f5a38; }
   html body .bottom-nav .bn-item.active { color: #fff; }
+
+  /* The nav sets the stack height. The basket stays anchored to its top edge. */
+  .bottom-bars {
+    --inset: env(safe-area-inset-bottom, 0px);
+    position: fixed;
+    inset: auto 0 calc(10px + var(--inset));
+    z-index: 85;
+    pointer-events: none;
+    transition: translate .28s cubic-bezier(.22, 1, .36, 1);
+  }
+  .bottom-bars .bottom-nav {
+    position: relative;
+    inset: auto;
+    margin: 0 12px;
+    pointer-events: auto;
+  }
+  .bottom-bars .cart-bar-wrap {
+    position: absolute;
+    bottom: calc(100% + 10px);
+  }
+  .bottom-bars.tucked:not(:has(.bottom-nav :focus-visible)) {
+    translate: 0 calc(100% + 10px);
+  }
+  .bottom-bars.tucked:not(:has(.bottom-nav :focus-visible)) .bottom-nav {
+    translate: 0 calc(var(--inset) + 4px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bottom-bars { transition: none; }
+  }
 }

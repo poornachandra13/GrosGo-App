@@ -10,9 +10,9 @@ const TABS = [
   { to: "/cart", label: "Basket", Icon: ShoppingBag },
   { to: "/profile", label: "Account", Icon: CircleUserRound },
 ];
-const HIDE_ON = ["/login", "/create-account", "/checkout", "/payment", "/success", "/tracking"];
+const HIDE_ON = ["/login", "/create-account", "/checkout", "/payment", "/success"];
 
-export default function BottomNav({ cartCount }) {
+export default function BottomNav({ cartCount, children }) {
   const { pathname } = useLocation();
   const hidden = HIDE_ON.includes(pathname);
   const reduced = useReducedMotion();
@@ -37,8 +37,8 @@ export default function BottomNav({ cartCount }) {
   }, [pathname, hidden]);
 
   if (hidden) return null;
-  return (
-    <nav className={tucked ? "bottom-nav tucked" : "bottom-nav"} aria-label="Quick navigation">
+  const nav = (
+    <nav className="bottom-nav" aria-label="Quick navigation">
       {TABS.map(({ to, label, Icon }) => (
         <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `bn-item${isActive ? " active" : ""}`}>
           {({ isActive }) => (
@@ -54,6 +54,12 @@ export default function BottomNav({ cartCount }) {
         </NavLink>
       ))}
     </nav>
+  );
+  return (
+    <div className={tucked ? "bottom-bars tucked" : "bottom-bars"}>
+      {children}
+      {nav}
+    </div>
   );
 }
 

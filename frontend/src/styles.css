@@ -989,16 +989,18 @@ body{background:radial-gradient(900px 520px at 6% -4%,#faf0d3 0,transparent 60%)
    DYNAMIC LAYER (phones only): scroll reveal, hiding header,
    ripple taps, slow-zoom hero.   Works with src/dynamicUI.js
    ===================================================================== */
-@media (max-width: 760px) {
-
+@media (prefers-reduced-motion: no-preference) {
   /* ---- cards & sections rise in as they enter the screen ---- */
   .rv { opacity: 0; }
-  .rv.in { animation: rvIn .75s cubic-bezier(.22, 1, .36, 1) var(--rv-d, 0ms) both; }
+  .rv.in { animation: rvIn .52s cubic-bezier(.22, 1, .36, 1) var(--rv-d, 0ms) both; }
   @keyframes rvIn {
-    from { opacity: 0; translate: 0 28px; scale: .985; }
-    to   { opacity: 1; translate: 0 0;    scale: 1; }
+    from { opacity: 0; translate: 0 40px; }
+    to   { opacity: 1; translate: 0 0; }
   }
 
+}
+
+@media (max-width: 760px) {
   /* ---- header slides away when scrolling down, back when scrolling up ---- */
   .site-header { transition: top .35s cubic-bezier(.22, 1, .36, 1), box-shadow .3s; }
   body.hdr-hide .site-header:not(.menu-open) { top: -160px; }

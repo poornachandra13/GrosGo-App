@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { EASE } from "../../utils/helpers.js";
@@ -10,5 +10,6 @@ function twoTone(title){
 }
 
 export default function SectionTitle({eyebrow,title,copy,link,linkText="VIEW ALL"}){
- return <motion.div className="section-title" initial={{opacity:0,x:-40}} whileInView={{opacity:1,x:0}} viewport={{once:false,amount:.4}} transition={{duration:.7,ease:EASE}}><div><span className="eyebrow">{eyebrow}</span><h2>{twoTone(title)}</h2>{copy&&<p>{copy}</p>}</div>{link&&<Link to={link} className="text-link">{linkText}<ArrowRight size={16}/></Link>}</motion.div>;
+ const reduced=useReducedMotion();
+ return <motion.div className="section-title" initial={reduced?false:{opacity:0,y:40}} whileInView={{opacity:1,y:0}} viewport={{once:true,margin:"0px 0px -48px 0px"}} transition={{duration:.52,ease:EASE}}><div><span className="eyebrow">{eyebrow}</span><h2>{twoTone(title)}</h2>{copy&&<p>{copy}</p>}</div>{link&&<Link to={link} className="text-link">{linkText}<ArrowRight size={16}/></Link>}</motion.div>;
 }

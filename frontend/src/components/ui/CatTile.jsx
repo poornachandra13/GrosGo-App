@@ -1,16 +1,17 @@
 import { useRef } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { CAT_TINT } from "../../data/catalog.js";
 import { hideBroken, EASE } from "../../utils/helpers.js";
 
 export default function CatTile({c,i,big,items}){
+  const reduced=useReducedMotion();
   const linkRef=useRef(null);
   const tint=CAT_TINT[c.slug]||["#fbf1d7","#b8d4af"];
   const move=e=>{const el=linkRef.current;if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty("--rx",`${((.5-y)*7).toFixed(2)}deg`);el.style.setProperty("--ry",`${((x-.5)*9).toFixed(2)}deg`);el.style.setProperty("--mx",`${(x*100).toFixed(1)}%`);el.style.setProperty("--my",`${(y*100).toFixed(1)}%`)};
   const leave=()=>{const el=linkRef.current;if(!el)return;el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg")};
-  return <motion.div className={`ct ${big?"big":""}`} initial={{opacity:0,y:44}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.15}} transition={{duration:.65,delay:(i%3)*.09,ease:EASE}}>
+  return <motion.div className={`ct ${big?"big":""}`} initial={reduced?false:{opacity:0,y:40}} whileInView={{opacity:1,y:0}} viewport={{once:true,margin:"0px 0px -48px 0px"}} transition={{duration:.52,delay:(i%3)*.03,ease:EASE}}>
     <Link ref={linkRef} to={`/collections/${c.slug}`} className="ct-link" style={{background:`linear-gradient(135deg,${tint[0]},${tint[1]})`}} onMouseMove={move} onMouseLeave={leave}>
       <span className="ct-emoji-bg">{c.icon}</span>
       <img src={c.image} alt="" onError={hideBroken}/>

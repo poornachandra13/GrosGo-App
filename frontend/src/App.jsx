@@ -27,7 +27,7 @@ import ProductPage from "./pages/ProductPage.jsx";
 import WishlistPage from "./pages/WishlistPage.jsx";
 import { WishlistProvider } from "./hooks/useWishlist.jsx";
 import StoreLocationsPage from "./pages/StoreLocationsPage.jsx";
-import { flyToCart, isProductPath } from "./utils/helpers.js";
+import { flyToCart } from "./utils/helpers.js";
 
 function App(){
  const location=useLocation();const navigate=useNavigate();const {cart,add: addToCart,decrement,remove,replace,count,subtotal}=usePersistentCart();
@@ -43,7 +43,6 @@ function App(){
  const [toast,setToast]=useState("");const toastTimer=useRef(null);
  const showToast=(msg)=>{setToast(msg);clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(""),1900)};
  const addFx=(id,source,quantity = 1)=>{add(id,quantity);flyToCart(source)}; const addBundle=(items,source,name,anchor)=>{items.forEach(([id,q])=>addToCart(id,q));showToast(`${name} added to your basket`);flyToCart(source,anchor)};
- const hideBarOn=["/cart","/checkout","/payment","/stripe-return","/success","/tracking","/login","/create-account"];
  const policySlug = location.pathname.match(/^\/policies\/(privacy|terms|returns)\/?$/)?.[1];
  if (policySlug && (policySlug !== "returns" || storefrontSettings.policies[policySlug])) {
    return <main className="wrap page-content">
@@ -81,8 +80,10 @@ function App(){
     <Route path="*" element={<div className="wrap page-content"><h1>Page not found</h1><Link to="/">Return home</Link></div>}/>
   </Routes></PageFrame>
   <Footer/>
-  <BottomNav cartCount={count}/>
-  <CartBar count={count} subtotal={subtotal} visible={!hideBarOn.includes(location.pathname) && !isProductPath(location.pathname)}/>  <AnimatePresence>{toast&&<motion.div className="toast" initial={{opacity:0,y:15,scale:.95}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10}}><Check size={17}/>{toast}</motion.div>}</AnimatePresence>
+  <BottomNav cartCount={count}>
+    <CartBar count={count} subtotal={subtotal} visible={location.pathname !== "/cart" && location.pathname !== "/stripe-return"}/>
+  </BottomNav>
+    <AnimatePresence>{toast&&<motion.div className="toast" initial={{opacity:0,y:15,scale:.95}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:10}}><Check size={17}/>{toast}</motion.div>}</AnimatePresence>
  </div></WishlistProvider>;
 }
 

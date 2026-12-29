@@ -4,6 +4,8 @@
    - phones only: header hides while scrolling down, tap ripple, tiny haptic tick */
 
 const REVEAL = [
+  ".home-product-section", ".gg-collections", ".home-highlights", ".product-page-related",
+  ".compact-product-grid > *",
   ".section-title", ".product-card", ".category-card", ".trust-card", ".quick-card",
   ".stat", ".editorial-banner", ".ab-value", ".ab-step", ".ab-faq-item",
   ".ct", ".deal-card", ".combo-card", ".co-card", ".summary-card", ".marquee-wrap",
@@ -17,21 +19,9 @@ export function initDynamicUI() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = document.documentElement;
 
-  /* ---------- 1) time-of-day mood + scroll progress (used by theme.css) ---------- */
+  /* ---------- 1) time-of-day mood (used by theme.css) ---------- */
   const hour = new Date().getHours();
   root.dataset.mood = hour < 11 ? "morning" : hour < 17 ? "day" : "evening";
-
-  let ticking = false;
-  const setProgress = () => {
-    ticking = false;
-    const max = root.scrollHeight - window.innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    root.style.setProperty("--sp", p.toFixed(3));
-  };
-  window.addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(setProgress); }
-  }, { passive: true });
-  setProgress();
 
   /* ---------- 2) scroll reveal (all screen sizes) ---------- */
   if (!reduce && "IntersectionObserver" in window) {
@@ -60,30 +50,29 @@ export function initDynamicUI() {
       entering
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
         .forEach((e, k) => {
-          e.target.style.setProperty("--rv-d", Math.min(k, 6) * 70 + "ms");
+          e.target.style.setProperty("--rv-d", Math.min(k, 3) * 30 + "ms");
           show(e.target);
         });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0, rootMargin: phone ? "0px 0px -64px 0px" : "0px" });
 
-    const tag = (scope) => {
-      scope.querySelectorAll(REVEAL).forEach((el) => {
-        if (el.dataset.rv) return;
-        el.dataset.rv = "1";
-        // things that already animate themselves (motion components) are left alone
-        if (el.style.opacity !== "" || (el.parentElement && el.parentElement.style.opacity !== "")) return;
-        el.classList.add("rv");
-        io.observe(el);
-      });
+    const observe = (el) => {
+      if (el.dataset.rv) return;
+      el.dataset.rv = "1";
+      // Motion components manage their own entrance.
+      if (el.style.opacity || el.parentElement?.style.opacity) return;
+      el.classList.add("rv");
+      io.observe(el);
     };
-
-    let queued = false;
-    const schedule = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; tag(document.getElementById("root") || document.body); });
+    const tag = (node) => {
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.matches(REVEAL)) observe(node);
+      node.querySelectorAll(REVEAL).forEach(observe);
     };
-    new MutationObserver(schedule).observe(document.getElementById("root") || document.body, { childList: true, subtree: true });
-    schedule();
+    const app = document.getElementById("root") || document.body;
+    new MutationObserver(records => {
+      for (const record of records) record.addedNodes.forEach(tag);
+    }).observe(app, { childList: true, subtree: true });
+    tag(app);
   }
 
   if (!phone) return;     // everything below is phone-only
