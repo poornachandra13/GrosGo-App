@@ -35,9 +35,9 @@ function App(){
  const [user,setUser]=useState(null);const [checking,setChecking]=useState(true);
  const asUser=(c)=>c&&{id:c.id,name:c.firstName||c.displayName,email:c.email};
  useEffect(()=>{fetchCustomer().then(c=>setUser(asUser(c))).catch(()=>{}).finally(()=>setChecking(false))},[]);
- const login=async(email,password)=>setUser(asUser(await loginCustomer(email,password)));
+ const login=async(...args)=>setUser(asUser(await loginCustomer(...args)));
  const register=async(...details)=>setUser(asUser(await registerCustomer(...details)));
- const logout=()=>{logoutCustomer();setUser(null);navigate("/login")};
+ const logout=()=>{logoutCustomer().catch(()=>window.alert("Signed out, but couldn’t delete the protected login from this device."));setUser(null);navigate("/login")};
  const [scrolled,setScrolled]=useState(false);const [showTop,setShowTop]=useState(false);
  useEffect(()=>{const on=()=>{setScrolled(window.scrollY>20);setShowTop(window.scrollY>500)};on();window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on)},[]);
  const [toast,setToast]=useState("");const toastTimer=useRef(null);
@@ -57,7 +57,7 @@ function App(){
    </main>;
  }
  if(checking)return null;
- if(!user)return <div className="app-shell auth-gate"><Routes location={location}><Route path="/create-account" element={<CreateAccount onLogin={register}/>}/><Route path="*" element={<LoginPage onLogin={login}/>}/></Routes></div>;
+ if(!user)return <div className="app-shell auth-gate"><Routes location={location}><Route path="/create-account" element={<CreateAccount onLogin={register}/>}/><Route path="*" element={<LoginPage onLogin={login} onVerified={c=>setUser(asUser(c))}/>}/></Routes></div>;
  return <WishlistProvider key={user.id} userId={user.id}><div className={`app-shell ${scrolled?"is-scrolled":""}`}>
   <ScrollTop/>
   <Header cartCount={count} authenticated={true} onLogout={logout} userId={user.id} onDestination={()=>{}}/>

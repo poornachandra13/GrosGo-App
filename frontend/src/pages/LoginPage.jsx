@@ -1,6 +1,8 @@
 import { validEmail } from "../utils/accountFields.js";
 import { storefrontSettings } from "../data/storeSettings.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { biometricStatus, loginWithBiometrics, openBiometricSettings } from "../shopify/customer.js";
+import { ScanFace } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { isProductPath } from "../utils/helpers.js";
@@ -43,7 +45,28 @@ function Recovery({ initial, onBack }) {
   </AuthLayout>;
 }
 
-export default function LoginPage({ onLogin }) {
+export default function LoginPage({ onLogin, onVerified }) {
+  const [bio, setBio] = useState(null);
+  const [enable, setEnable] = useState(false);
+  const [hint, setHint] = useState("");
+  async function checkBio() {
+    const status = await biometricStatus().catch(() => ({ reason: "Couldn’t check biometrics. Reopen the updated app or use your password." }));
+    setBio(status);
+    return status;
+  }
+  useEffect(() => {
+    void checkBio();
+    function refresh() {
+      if (document.visibilityState === "visible") {
+        void checkBio().then(status => {
+          if (status.reason) setEnable(false);
+          setHint(status.reason || "");
+        });
+      }
+    }
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
   const [recovering, setRecovering] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -65,10 +88,34 @@ export default function LoginPage({ onLogin }) {
     setErrors(er); setFormError("");
     if (Object.keys(er).length) { setShake((s) => s + 1); return; }
     setBusy(true);
-    try { await onLogin(identifier.trim(), password); navigate(from, { replace: true }); }
+    try { await onLogin(identifier.trim(), password, enable); navigate(from, { replace: true }); }
     catch (err) { setFormError(err.message || "Could not sign in."); setShake((s) => s + 1); }
     setBusy(false);
   };
+
+  async function unlock() {
+    setBusy(true);
+    setFormError("");
+    setHint("");
+    try {
+      const status = await checkBio();
+      if (status.reason) {
+        setEnable(false);
+        setHint(status.reason);
+        return;
+      }
+      if (!status.saved) {
+        setEnable(!enable);
+        setHint(enable ? "" : "Log in with your email and password once, then confirm on your device. Signing out removes biometric login.");
+        return;
+      }
+      onVerified(await loginWithBiometrics());
+      navigate(from, { replace: true });
+    } catch (err) {
+      setFormError(err.message || "Try your password instead.");
+      await checkBio();
+    } finally { setBusy(false); }
+  }
 
   if (recovering) return <Recovery initial={identifier} onBack={() => setRecovering(false)} />;
   return (
@@ -95,6 +142,16 @@ export default function LoginPage({ onLogin }) {
           setPassword(""); setShow(false); setErrors({}); setFormError(""); setRecovering(true);
         }}>Forgot password?</button>
         <button className="al-btn primary al-i" style={i(6)} type="submit" disabled={busy}>{busy ? "Signing in…" : "Log in"} <ArrowRight size={17} /></button>
+        <button className="al-btn ghost bio-login" type="button" disabled={busy} onClick={unlock}
+          aria-pressed={bio?.saved ? undefined : enable}>
+          <ScanFace size={19} />
+          {bio?.saved ? "Log in with" : enable ? "Cancel setup for" : "Set up"} {bio?.label || "biometrics"}
+        </button>
+        {(hint || bio?.detail) && <p className="bio-hint" role="status">{hint || bio.detail}</p>}
+        {hint && bio?.settings && <button type="button" className="auth-return" disabled={busy}
+          onClick={() => openBiometricSettings().catch(() => setHint("Open Settings manually, then return and try again."))}>
+          {bio.settings}
+        </button>}
         {storefrontSettings.accounts.registration && <p className="al-signup-signin al-i" style={i(7)}>New to GrosGo? <Link to="/create-account">Sign up</Link></p>}
       </form>
     </AuthLayout>

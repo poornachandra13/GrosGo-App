@@ -43,6 +43,12 @@
 }
 .grocery-auth .al-btn.primary:active { scale:.97; }
 .grocery-auth .al-btn svg { animation:auth-nudge 2.7s infinite; }
+.grocery-auth .al-btn.bio-login {
+  margin-top:12px; height:46px; border:1px solid #19872c; color:#126723;
+  background:white; font-size:14px; border-radius:14px;
+}
+.grocery-auth .bio-login svg { animation:none; }
+.grocery-auth .bio-hint { margin:10px 0; color:#34483c; font-size:14px; line-height:1.4; }
 .grocery-auth .al-signup-signin { margin:24px 0 0; color:#53625c; font-size:14px; }
 .grocery-auth .al-signup-signin a { color:#057626; text-underline-offset:3px; }
 .grocery-auth .pw-rules { background:#f5faf3; border-radius:12px; }
